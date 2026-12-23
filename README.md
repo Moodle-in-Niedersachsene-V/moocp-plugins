@@ -14,9 +14,9 @@ Ein Beispiel mit erfundenen Daten:
   "format": 1,
   "plugins": [
     {
-      "kurzname": "beispiel",
+      "shortName": "beispiel",
       "repository": "beispiel-org/moocp-beispiel",
-      "zielgruppen": ["Sek I", "BBS"]
+      "audiences": ["Sek I", "BBS"]
     }
   ]
 }
@@ -24,21 +24,23 @@ Ein Beispiel mit erfundenen Daten:
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `kurzname` | ja | wie in der `plugin.json` des Plugins |
+| `shortName` | ja | wie in der `plugin.json` des Plugins |
 | `repository` | ja | GitHub-Repository als `Besitzer/Name` |
-| `zielgruppen` | nein | `Grundschule`, `Sek I`, `Gymnasium`, `Sek II`, `BBS`; ohne Angabe für alle |
-| `eingestellt` | nein | `{ "grund": "…" }` |
-| `rueckrufe` | nein | Liste aus `{ "grund": "…", "versionen": ["1.0.0"] }`; ohne `versionen` das ganze Plugin |
+| `audiences` | nein | `Grundschule`, `Sek I`, `Gymnasium`, `Sek II`, `BBS`; ohne Angabe für alle |
+| `discontinued` | nein | `{ "reason": "…" }` |
+| `recalls` | nein | Liste aus `{ "reason": "…", "versions": ["1.0.0"] }`; ohne `versions` das ganze Plugin |
+
+Feldnamen sind englisch, weil sie im Code abgebildet sind; Werte wie die Zielgruppen bleiben deutsch, denn diese Schulformen gibt es so nur hier.
 
 Name, Kurzbeschreibung, Version und Rechte stehen nicht in der Liste, moocp liest sie beim Plugin. Das Format beschreibt [`moocp-plugins.schema.json`](moocp-plugins.schema.json).
 
 ## Aufnahmeregeln
 
-- Das Repository ist öffentlich und hat eine Lizenz. Empfohlener Name: `moocp-<kurzname>`.
+- Das Repository ist öffentlich und hat eine Lizenz. Empfohlener Name: `moocp-<shortName>`.
 - Der Kurzname ist noch frei.
 - Das neueste Release enthält die Archive (`.moocp`), je Archiv eine `.sha256` und zusätzlich einzeln die `plugin.json`.
-  - Läuft der Inhalt auf allen Systemen (kein Programm oder eines, das überall läuft, etwa in Node oder Python), genügt **ein** Archiv: `<kurzname>_<version>.moocp`.
-  - Sonst je System eines: `<kurzname>_<system>_<arch>_<version>.moocp` (`windows`, `macos`, `linux`; `x64`, `arm64`).
+  - Läuft der Inhalt auf allen Systemen (kein Programm oder eines, das überall läuft, etwa in Node oder Python), genügt **ein** Archiv: `<shortName>_<version>.moocp`.
+  - Sonst je System eines: `<shortName>_<system>_<arch>_<version>.moocp` (`windows`, `macos`, `linux`; `x64`, `arm64`).
 - Jede Zusatzadresse ist begründet.
 - Eigene Datenwege sind offengelegt: welche Server das Plugin erreicht und was dorthin geht.
 - Der Umgang mit personenbezogenen Daten ist beschrieben. Darauf liegt der Schwerpunkt der Prüfung.
