@@ -18,6 +18,7 @@ Aufnahmeregeln und Format: [README](README.md). Format ändern heißt Schema, RE
 - Ein Plugin heißt nirgends „geprüft“ oder „sicher“.
 - Texte für Menschen auf Deutsch mit echten Umlauten, Code und Commits auf Englisch.
 - Workflows: kleinste Rechte, fremde Actions auf Commit-SHA, nie Code aus einem Plugin oder fremden Pull Request mit Schreibrechten ausführen.
+- Datenfelder heißen englisch, weil sie im Code abgebildet sind (`shortName`, `recalls`). Werte bleiben deutsch, wo sie Deutsches meinen (Schulformen); sie nicht übersetzen.
 - Schlank bleiben.
 
 Prüfen: siehe README, „Lokal prüfen“.

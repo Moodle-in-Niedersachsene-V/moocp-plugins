@@ -22,7 +22,7 @@ def check_list(data, schema):
     ]
     if errors:
         return errors
-    for key in ("kurzname", "repository"):
+    for key in ("shortName", "repository"):
         seen = set()
         for plugin in data["plugins"]:
             value = plugin[key].lower()
@@ -37,13 +37,13 @@ def entries_to_verify(data, base):
 
     Those must go through even if the plugin repository is gone or broken.
     """
-    old = {(p["kurzname"], p["repository"]): p for p in base.get("plugins", [])}
+    old = {(p["shortName"], p["repository"]): p for p in base.get("plugins", [])}
     result = []
     for plugin in data["plugins"]:
-        before = old.get((plugin["kurzname"], plugin["repository"]))
+        before = old.get((plugin["shortName"], plugin["repository"]))
         if before == plugin:
             continue
-        if before and ("rueckrufe" in plugin or "eingestellt" in plugin):
+        if before and ("recalls" in plugin or "discontinued" in plugin):
             continue
         result.append(plugin)
     return result
@@ -60,7 +60,7 @@ def fetch_json(url):
 
 
 def check_repository(plugin, fetch=fetch_json):
-    kurzname = plugin["kurzname"]
+    short_name = plugin["shortName"]
     api = f"https://api.github.com/repos/{plugin['repository']}"
     try:
         repo = fetch(api)
@@ -76,19 +76,19 @@ def check_repository(plugin, fetch=fetch_json):
         assets = {a["name"]: a["browser_download_url"] for a in fetch(f"{api}/releases/latest")["assets"]}
         archives = [n for n in assets if n.endswith(".moocp")]
         # One archive for all systems, or one per system.
-        name = re.compile(rf"{kurzname}_((windows|macos|linux)_(x64|arm64)_)?[0-9][0-9A-Za-z.+-]*\.moocp")
+        name = re.compile(rf"{short_name}_((windows|macos|linux)_(x64|arm64)_)?[0-9][0-9A-Za-z.+-]*\.moocp")
         if not any(name.fullmatch(n) for n in archives):
             errors.append(
-                f"neuestes Release enthält kein Archiv {kurzname}_<version>.moocp "
-                f"oder {kurzname}_<system>_<arch>_<version>.moocp"
+                f"neuestes Release enthält kein Archiv {short_name}_<version>.moocp "
+                f"oder {short_name}_<system>_<arch>_<version>.moocp"
             )
         errors += [f"zu {n} fehlt {n}.sha256" for n in archives if f"{n}.sha256" not in assets]
         if "plugin.json" not in assets:
             errors.append("neuestes Release enthält keine einzelne plugin.json")
         else:
-            found = fetch(assets["plugin.json"]).get("kurzname")
-            if found != kurzname:
-                errors.append(f"plugin.json nennt den Kurznamen {found!r} statt {kurzname!r}")
+            found = fetch(assets["plugin.json"]).get("shortName")
+            if found != short_name:
+                errors.append(f"plugin.json nennt den Kurznamen {found!r} statt {short_name!r}")
         return errors
     except urllib.error.HTTPError as error:
         return [f"{error.url} antwortet mit {error.code} (öffentlich? Release vorhanden?)"]
@@ -110,7 +110,7 @@ def main():
     if not errors and args.base:
         for plugin in entries_to_verify(data, load(args.base)):
             print(f"Prüfe {plugin['repository']} …")
-            errors += [f"{plugin['kurzname']}: {e}" for e in check_repository(plugin)]
+            errors += [f"{plugin['shortName']}: {e}" for e in check_repository(plugin)]
 
     for error in errors:
         print(f"Fehler: {error}", file=sys.stderr)

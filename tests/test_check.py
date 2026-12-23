@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check  # noqa: E402
 
 SCHEMA = check.load(ROOT / "moocp-plugins.schema.json")
-ENTRY = {"kurzname": "beispiel", "repository": "beispiel-org/moocp-beispiel"}
+ENTRY = {"shortName": "beispiel", "repository": "beispiel-org/moocp-beispiel"}
 
 
 def listing(*plugins):
@@ -22,32 +22,32 @@ class ListTest(unittest.TestCase):
 
     def test_full_entry_is_valid(self):
         entry = ENTRY | {
-            "zielgruppen": ["Sek I", "BBS"],
-            "eingestellt": {"grund": "Wird nicht mehr gepflegt."},
-            "rueckrufe": [
-                {"versionen": ["1.0.0", "1.1.0"], "grund": "Sicherheitslücke."},
-                {"grund": "Schadcode."},
+            "audiences": ["Sek I", "BBS"],
+            "discontinued": {"reason": "Wird nicht mehr gepflegt."},
+            "recalls": [
+                {"versions": ["1.0.0", "1.1.0"], "reason": "Sicherheitslücke."},
+                {"reason": "Schadcode."},
             ],
         }
         self.assertEqual(check.check_list(listing(entry), SCHEMA), [])
 
     def test_invalid_entries(self):
         for bad in (
-            {"kurzname": "beispiel"},
-            ENTRY | {"kurzname": "Zu-Lang-Und-Gross"},
+            {"shortName": "beispiel"},
+            ENTRY | {"shortName": "Zu-Lang-Und-Gross"},
             ENTRY | {"repository": "https://github.com/beispiel-org/x"},
             ENTRY | {"repository": "beispiel-org/.."},
-            ENTRY | {"zielgruppen": ["Kita"]},
-            ENTRY | {"zielgruppen": []},
-            ENTRY | {"eingestellt": {"grund": " "}},
-            ENTRY | {"rueckrufe": [{"versionen": ["v1.0.0"], "grund": "x"}]},
-            ENTRY | {"rueckruf": [{"grund": "typo"}]},
+            ENTRY | {"audiences": ["Kita"]},
+            ENTRY | {"audiences": []},
+            ENTRY | {"discontinued": {"reason": " "}},
+            ENTRY | {"recalls": [{"versions": ["v1.0.0"], "reason": "x"}]},
+            ENTRY | {"recall": [{"reason": "typo"}]},
         ):
             with self.subTest(bad=bad):
                 self.assertNotEqual(check.check_list(listing(bad), SCHEMA), [])
 
     def test_duplicates(self):
-        other = {"kurzname": "beispiel", "repository": "Beispiel-Org/moocp-Beispiel"}
+        other = {"shortName": "beispiel", "repository": "Beispiel-Org/moocp-Beispiel"}
         errors = check.check_list(listing(ENTRY, other), SCHEMA)
         self.assertEqual(len(errors), 2)
 
@@ -56,17 +56,17 @@ class SelectionTest(unittest.TestCase):
     def test_new_and_changed_entries(self):
         self.assertEqual(check.entries_to_verify(listing(ENTRY), {}), [ENTRY])
         self.assertEqual(check.entries_to_verify(listing(ENTRY), listing(ENTRY)), [])
-        changed = ENTRY | {"zielgruppen": ["BBS"]}
+        changed = ENTRY | {"audiences": ["BBS"]}
         self.assertEqual(check.entries_to_verify(listing(changed), listing(ENTRY)), [changed])
 
     def test_recall_of_known_plugin_needs_no_repository(self):
-        recalled = ENTRY | {"rueckrufe": [{"grund": "Schadcode."}]}
+        recalled = ENTRY | {"recalls": [{"reason": "Schadcode."}]}
         self.assertEqual(check.entries_to_verify(listing(recalled), listing(ENTRY)), [])
         self.assertEqual(check.entries_to_verify(listing(recalled), {}), [recalled])
 
 
 class RepositoryTest(unittest.TestCase):
-    def fetch(self, repo=None, reporting=True, assets=None, kurzname="beispiel"):
+    def fetch(self, repo=None, reporting=True, assets=None, short_name="beispiel"):
         repo = {"private": False, "license": {"key": "mit"}, "has_issues": True} | (repo or {})
         if assets is None:
             assets = ["beispiel_linux_x64_1.0.0.moocp", "beispiel_linux_x64_1.0.0.moocp.sha256", "plugin.json"]
@@ -77,7 +77,7 @@ class RepositoryTest(unittest.TestCase):
             if url.endswith("/releases/latest"):
                 return {"assets": [{"name": n, "browser_download_url": f"dl/{n}"} for n in assets]}
             if url == "dl/plugin.json":
-                return {"kurzname": kurzname}
+                return {"shortName": short_name}
             return repo
 
         return check.check_repository(ENTRY, fake)
@@ -94,7 +94,7 @@ class RepositoryTest(unittest.TestCase):
             {"assets": ["plugin.json"]},
             {"assets": ["beispiel_linux_x64_1.0.0.moocp", "plugin.json"]},
             {"assets": ["beispiel_linux_x64_1.0.0.moocp", "beispiel_linux_x64_1.0.0.moocp.sha256"]},
-            {"kurzname": "anders"},
+            {"short_name": "anders"},
         ):
             with self.subTest(case=case):
                 self.assertEqual(len(self.fetch(**case)), 1)
