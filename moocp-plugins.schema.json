@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "moocp-plugins.json",
+  "description": "Liste des moocp-Marketplace. Strenger als moocp selbst: moocp überliest unbekannte Felder, hier sind sie verboten, damit Tippfehler auffallen.",
+  "type": "object",
+  "required": ["format", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "plugins": { "type": "array", "items": { "$ref": "#/$defs/plugin" } }
+  },
+  "$defs": {
+    "plugin": {
+      "type": "object",
+      "required": ["kurzname", "repository"],
+      "additionalProperties": false,
+      "properties": {
+        "kurzname": { "type": "string", "pattern": "^[a-z][a-z0-9]{0,11}$" },
+        "repository": {
+          "description": "GitHub-Repository als Besitzer/Name",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$"
+        },
+        "zielgruppen": {
+          "description": "Ohne Angabe gilt das Plugin für alle.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["Grundschule", "Sek I", "Gymnasium", "Sek II", "BBS"] }
+        },
+        "eingestellt": {
+          "type": "object",
+          "required": ["grund"],
+          "additionalProperties": false,
+          "properties": { "grund": { "$ref": "#/$defs/grund" } }
+        },
+        "rueckrufe": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["grund"],
+            "additionalProperties": false,
+            "properties": {
+              "versionen": {
+                "description": "Zurückgerufene Versionen ohne führendes v. Fehlt das Feld, gilt der Rückruf für das ganze Plugin.",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[0-9][0-9A-Za-z.+-]{0,29}$" }
+              },
+              "grund": { "$ref": "#/$defs/grund" }
+            }
+          }
+        }
+      }
+    },
+    "grund": { "type": "string", "pattern": "\\S" }
+  }
+}
