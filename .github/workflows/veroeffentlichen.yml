@@ -1,0 +1,39 @@
+name: Veröffentlichen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -r requirements.txt
+      - run: '"$RUNNER_TEMP/venv/bin/python" scripts/check.py'
+
+  # Write permission only here: no installation, no scripts from the repository.
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v$GITHUB_RUN_NUMBER" moocp-plugins.json
+          --target "$GITHUB_SHA" --latest
+          --title "Liste v$GITHUB_RUN_NUMBER" --notes "Stand: $GITHUB_SHA"

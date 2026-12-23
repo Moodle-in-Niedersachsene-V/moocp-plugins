@@ -1,2 +1,85 @@
 # moocp-plugins
-Marketplace für moocp: Liste der Plugins, die moocp zum Installieren anbietet
+
+Der Marketplace für [moocp](https://github.com/Moodle-in-Niedersachsene-V/moocp): die Liste der Plugins, die moocp zum Installieren anbietet. Sie steht in [`moocp-plugins.json`](moocp-plugins.json) und wird als Release veröffentlicht. Der Marketplace in moocp ist noch nicht gebaut.
+
+## Ein Plugin anbieten
+
+1. Die Aufnahmeregeln unten erfüllen.
+2. In diesem Repository einen Pull Request stellen, der `moocp-plugins.json` um einen Eintrag mit der Adresse deines Repositorys ergänzt.
+
+Ein Beispiel mit erfundenen Daten:
+
+```json
+{
+  "format": 1,
+  "plugins": [
+    {
+      "kurzname": "beispiel",
+      "repository": "beispiel-org/moocp-beispiel",
+      "zielgruppen": ["Sek I", "BBS"]
+    }
+  ]
+}
+```
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `kurzname` | ja | wie in der `plugin.json` des Plugins |
+| `repository` | ja | GitHub-Repository als `Besitzer/Name` |
+| `zielgruppen` | nein | `Grundschule`, `Sek I`, `Gymnasium`, `Sek II`, `BBS`; ohne Angabe für alle |
+| `eingestellt` | nein | `{ "grund": "…" }` |
+| `rueckrufe` | nein | Liste aus `{ "grund": "…", "versionen": ["1.0.0"] }`; ohne `versionen` das ganze Plugin |
+
+Name, Kurzbeschreibung, Version und Rechte stehen nicht in der Liste, moocp liest sie beim Plugin. Das Format beschreibt [`moocp-plugins.schema.json`](moocp-plugins.schema.json).
+
+## Aufnahmeregeln
+
+- Das Repository ist öffentlich und hat eine Lizenz. Empfohlener Name: `moocp-<kurzname>`.
+- Der Kurzname ist noch frei.
+- Das neueste Release enthält die Archive (`.moocp`), je Archiv eine `.sha256` und zusätzlich einzeln die `plugin.json`.
+  - Läuft der Inhalt auf allen Systemen (kein Programm oder eines, das überall läuft, etwa in Node oder Python), genügt **ein** Archiv: `<kurzname>_<version>.moocp`.
+  - Sonst je System eines: `<kurzname>_<system>_<arch>_<version>.moocp` (`windows`, `macos`, `linux`; `x64`, `arm64`).
+- Jede Zusatzadresse ist begründet.
+- Eigene Datenwege sind offengelegt: welche Server das Plugin erreicht und was dorthin geht.
+- Der Umgang mit personenbezogenen Daten ist beschrieben. Darauf liegt der Schwerpunkt der Prüfung.
+- Issues und GitHubs private Meldung von Sicherheitslücken sind eingeschaltet. Kontakt läuft nur über GitHub: über ein Issue, bei Sicherheitslücken über die private Meldung.
+
+## Was geprüft wird
+
+- **Automatisch** bei jedem Pull Request: Format, doppelte Kurznamen und Repositorys; bei neuen oder geänderten Einträgen Sichtbarkeit, Lizenz, Issues, private Meldung, Dateien des neuesten Releases und der Kurzname in `plugin.json`.
+- **Von einem Menschen** vor der Aufnahme: vor allem der Umgang mit personenbezogenen Daten. Die Texte der Skills werden vollständig gelesen, denn sie sind Anweisungen an die KI. Das Plugin wird einmal installiert und gestartet.
+- Dazu ein KI-Review.
+
+Angesehen wird eine Version, nicht jede spätere: Installiert wird die neueste. Niemand verspricht, ein Plugin sei „geprüft“ oder „sicher“. Für sein Plugin, seine Fehler und seine Datenwege steht der Autor ein.
+
+## Eingestellt und Rückruf
+
+- **Eingestellt:** Das Plugin wird nicht mehr angeboten. Wo es installiert ist, läuft es weiter; die Lehrkraft erfährt den Grund und wird gefragt, ob sie es deinstallieren will.
+- **Rückruf:** Bei einer ernsten Gefahr, etwa Schadcode oder einer Sicherheitslücke. moocp startet das Plugin oder die genannten Versionen nicht mehr und zeigt den Grund. Übergehen lässt sich das nicht, auch nicht bei Installation aus einer Datei.
+
+Beides ist eine Änderung an `moocp-plugins.json`, wirksam mit dem nächsten Release. Einträge bleiben dafür stehen: Ein bloß gelöschter Eintrag ändert bei niemandem etwas.
+
+## Liste veröffentlichen
+
+Unter „Actions“ den Workflow „Veröffentlichen“ auf `main` starten.
+
+## Lokal prüfen
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python scripts/check.py
+```
+
+## Lizenz
+
+[GNU Affero General Public License, Version 3 oder später](LICENSE.md) (AGPL-3.0-or-later). Die angebotenen Plugins stehen unter ihren eigenen Lizenzen.
+
+## Hintergrund (in moocp)
+
+- [Glossar](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/GLOSSARY.md): Marketplace, Rückruf, Eingestellt, Plugin, Beschreibungsdatei, Zusatzadresse
+- [E35 Plugins](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/docs/adr/0035-plugins.md)
+- [E42 Plugin-Schnittstelle Version 2](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/docs/adr/0042-plugin-schnittstelle-version-2.md)
+- [E46 Plugin-Marketplace](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/docs/adr/0046-plugin-marketplace.md)
+- [Beschreibung der Schnittstelle](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/docs/plugins/schnittstelle-v2.md)
