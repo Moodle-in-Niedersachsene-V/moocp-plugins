@@ -66,7 +66,7 @@ class SelectionTest(unittest.TestCase):
 
 
 class RepositoryTest(unittest.TestCase):
-    def fetch(self, repo=None, reporting=True, assets=None, short_name="beispiel"):
+    def fetch(self, repo=None, reporting=True, assets=None, short_name="beispiel", schema=None):
         repo = {"private": False, "license": {"key": "mit"}, "has_issues": True} | (repo or {})
         if assets is None:
             assets = ["beispiel_linux_x64_1.0.0.moocp", "beispiel_linux_x64_1.0.0.moocp.sha256", "plugin.json"]
@@ -78,6 +78,8 @@ class RepositoryTest(unittest.TestCase):
                 return {"assets": [{"name": n, "browser_download_url": f"dl/{n}"} for n in assets]}
             if url == "dl/plugin.json":
                 return {"shortName": short_name}
+            if url == check.PLUGIN_SCHEMA:
+                return schema or {"required": ["shortName"]}
             return repo
 
         return check.check_repository(ENTRY, fake)
@@ -107,6 +109,9 @@ class RepositoryTest(unittest.TestCase):
         for archive in ("anders_1.0.0.moocp", "beispiel_linux_1.0.0.moocp"):
             with self.subTest(archive=archive):
                 self.assertEqual(len(self.fetch(assets=[archive, f"{archive}.sha256", "plugin.json"])), 1)
+
+    def test_plugin_json_against_the_schema(self):
+        self.assertIn("plugin.json", self.fetch(short_name=None, schema={"properties": {"shortName": {"type": "string"}}})[0])
 
     def test_missing_release(self):
         def fake(url):

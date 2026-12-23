@@ -13,6 +13,8 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 1_000_000
+# The format of plugin.json belongs to moocp, so it is read from there instead of copied.
+PLUGIN_SCHEMA = "https://raw.githubusercontent.com/Moodle-in-Niedersachsene-V/moocp/main/docs/plugins/plugin.schema.json"
 
 
 def check_list(data, schema):
@@ -86,9 +88,14 @@ def check_repository(plugin, fetch=fetch_json):
         if "plugin.json" not in assets:
             errors.append("neuestes Release enthält keine einzelne plugin.json")
         else:
-            found = fetch(assets["plugin.json"]).get("shortName")
-            if found != short_name:
-                errors.append(f"plugin.json nennt den Kurznamen {found!r} statt {short_name!r}")
+            manifest = fetch(assets["plugin.json"])
+            invalid = [
+                f"plugin.json, {'/'.join(map(str, e.absolute_path)) or 'Datei'}: {e.message}"
+                for e in Draft202012Validator(fetch(PLUGIN_SCHEMA)).iter_errors(manifest)
+            ]
+            errors += invalid
+            if not invalid and manifest["shortName"] != short_name:
+                errors.append(f"plugin.json nennt den Kurznamen {manifest['shortName']!r} statt {short_name!r}")
         return errors
     except urllib.error.HTTPError as error:
         return [f"{error.url} antwortet mit {error.code} (öffentlich? Release vorhanden?)"]
