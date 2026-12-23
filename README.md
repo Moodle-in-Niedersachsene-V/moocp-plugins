@@ -48,7 +48,7 @@ Name, Kurzbeschreibung, Version und Rechte stehen nicht in der Liste, moocp lies
 
 ## Was geprüft wird
 
-- **Automatisch** bei jedem Pull Request: Format, doppelte Kurznamen und Repositorys; bei neuen oder geänderten Einträgen Sichtbarkeit, Lizenz, Issues, private Meldung, Dateien des neuesten Releases und der Kurzname in `plugin.json`.
+- **Automatisch** bei jedem Pull Request: Format, doppelte Kurznamen und Repositorys; bei neuen oder geänderten Einträgen Sichtbarkeit, Lizenz, Issues, private Meldung, Dateien des neuesten Releases, die `plugin.json` gegen ihr [JSON Schema](https://github.com/Moodle-in-Niedersachsene-V/moocp/blob/main/docs/plugins/plugin.schema.json) und ihr Kurzname.
 - **Von einem Menschen** vor der Aufnahme: vor allem der Umgang mit personenbezogenen Daten. Die Texte der Skills werden vollständig gelesen, denn sie sind Anweisungen an die KI. Das Plugin wird einmal installiert und gestartet.
 - Dazu ein KI-Review.
 
