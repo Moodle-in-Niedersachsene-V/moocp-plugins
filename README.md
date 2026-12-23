@@ -37,6 +37,8 @@ Name, Kurzbeschreibung, Version und Rechte stehen nicht in der Liste, moocp lies
 - Das Repository ist öffentlich und hat eine Lizenz. Empfohlener Name: `moocp-<kurzname>`.
 - Der Kurzname ist noch frei.
 - Das neueste Release enthält die Archive (`.moocp`), je Archiv eine `.sha256` und zusätzlich einzeln die `plugin.json`.
+  - Läuft der Inhalt auf allen Systemen (kein Programm oder eines, das überall läuft, etwa in Node oder Python), genügt **ein** Archiv: `<kurzname>_<version>.moocp`.
+  - Sonst je System eines: `<kurzname>_<system>_<arch>_<version>.moocp` (`windows`, `macos`, `linux`; `x64`, `arm64`).
 - Jede Zusatzadresse ist begründet.
 - Eigene Datenwege sind offengelegt: welche Server das Plugin erreicht und was dorthin geht.
 - Der Umgang mit personenbezogenen Daten ist beschrieben. Darauf liegt der Schwerpunkt der Prüfung.
@@ -69,6 +71,10 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests
 .venv/bin/python scripts/check.py
 ```
+
+## Lizenz
+
+[GNU Affero General Public License, Version 3 oder später](LICENSE.md) (AGPL-3.0-or-later). Die angebotenen Plugins stehen unter ihren eigenen Lizenzen.
 
 ## Hintergrund (in moocp)
 

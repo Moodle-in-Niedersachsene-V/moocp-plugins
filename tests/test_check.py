@@ -99,6 +99,15 @@ class RepositoryTest(unittest.TestCase):
             with self.subTest(case=case):
                 self.assertEqual(len(self.fetch(**case)), 1)
 
+    def test_one_archive_for_all_systems(self):
+        archive = "beispiel_1.0.0.moocp"
+        self.assertEqual(self.fetch(assets=[archive, f"{archive}.sha256", "plugin.json"]), [])
+
+    def test_archive_of_another_name(self):
+        for archive in ("anders_1.0.0.moocp", "beispiel_linux_1.0.0.moocp"):
+            with self.subTest(archive=archive):
+                self.assertEqual(len(self.fetch(assets=[archive, f"{archive}.sha256", "plugin.json"])), 1)
+
     def test_missing_release(self):
         def fake(url):
             if url.endswith("/releases/latest"):

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -74,8 +75,13 @@ def check_repository(plugin, fetch=fetch_json):
             errors.append("private Meldung von Sicherheitslücken ist ausgeschaltet")
         assets = {a["name"]: a["browser_download_url"] for a in fetch(f"{api}/releases/latest")["assets"]}
         archives = [n for n in assets if n.endswith(".moocp")]
-        if not any(n.startswith(f"{kurzname}_") for n in archives):
-            errors.append(f"neuestes Release enthält kein Archiv {kurzname}_….moocp")
+        # One archive for all systems, or one per system.
+        name = re.compile(rf"{kurzname}_((windows|macos|linux)_(x64|arm64)_)?[0-9][0-9A-Za-z.+-]*\.moocp")
+        if not any(name.fullmatch(n) for n in archives):
+            errors.append(
+                f"neuestes Release enthält kein Archiv {kurzname}_<version>.moocp "
+                f"oder {kurzname}_<system>_<arch>_<version>.moocp"
+            )
         errors += [f"zu {n} fehlt {n}.sha256" for n in archives if f"{n}.sha256" not in assets]
         if "plugin.json" not in assets:
             errors.append("neuestes Release enthält keine einzelne plugin.json")
