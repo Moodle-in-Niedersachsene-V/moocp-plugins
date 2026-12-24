@@ -10,6 +10,10 @@ Marketplace für die Plugins der Desktop-App moocp: `moocp-plugins.json`, veröf
 
 Aufnahmeregeln und Format: [README](README.md). Format ändern heißt Schema, README, Prüfskript und Tests zusammen ändern; bricht es moocp, steigt `format`.
 
+## Pull Request prüfen
+
+Zuerst [docs/pruefung.md](docs/pruefung.md) lesen. Gibt es `CLAUDE.local.md` (privat, nicht eingecheckt), gilt sie zusätzlich.
+
 ## Regeln
 
 - Öffentliches Repository: keine echten Schulen, Personen, Instanzadressen, lokalen Pfade. Beispiele mit erfundenen Daten.
