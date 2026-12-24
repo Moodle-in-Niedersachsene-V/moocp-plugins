@@ -1,4 +1,9 @@
 {
   "format": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "shortName": "context",
+      "repository": "Moodle-in-Niedersachsene-V/moocp-contextmanager"
+    }
+  ]
 }
