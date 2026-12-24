@@ -52,6 +52,8 @@ Name, Kurzbeschreibung, Version und Rechte stehen nicht in der Liste, moocp lies
 - **Von einem Menschen** vor der Aufnahme: vor allem der Umgang mit personenbezogenen Daten. Die Texte der Skills werden vollständig gelesen, denn sie sind Anweisungen an die KI. Das Plugin wird einmal installiert und gestartet.
 - Dazu ein KI-Review.
 
+Der Ablauf steht in [docs/pruefung.md](docs/pruefung.md).
+
 Angesehen wird eine Version, nicht jede spätere: Installiert wird die neueste. Niemand verspricht, ein Plugin sei „geprüft“ oder „sicher“. Für sein Plugin, seine Fehler und seine Datenwege steht der Autor ein.
 
 ## Eingestellt und Rückruf
