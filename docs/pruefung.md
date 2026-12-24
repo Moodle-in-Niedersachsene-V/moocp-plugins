@@ -30,6 +30,12 @@ Nach `~/.cache/moocp-plugins-pruefung/<shortName>/<version>/`, ein neuer, leerer
 - Prüfsummen vergleichen (`sha256sum -c`).
 - Inhalt vor dem Entpacken auflisten; dann in einen eigenen Unterordner entpacken. Nichts ausführen und nichts aus dem Ordner heraus starten.
 - `plugin.json` im Archiv mit der einzelnen vergleichen.
+- **Herkunft** ([README](../README.md#herkunft-der-archive-empfehlung)), in dieser Reihenfolge, was zutrifft; das Ergebnis steht im Befund:
+  1. Attestation vorhanden: `gh attestation verify <Archiv> -R <Besitzer>/<Name>` je Archiv (braucht ein neueres `gh`).
+  2. Sonst die Release-Archive mit den Artefakten des Bau-Laufs zum Tag vergleichen (`gh run download <Lauf>`, dann `cmp`); `updatedAt` der Assets nach dem Ende des Laufs ist ein Hinweis auf nachträgliche Änderung. Der Vergleich geht nur, solange die Artefakte nicht abgelaufen sind.
+  3. Unveränderliches Release? `gh api repos/<Besitzer>/<Name>/immutable-releases` und `gh api repos/<Besitzer>/<Name>/releases/tags/<Tag> --jq .immutable`.
+  4. Nichts davon möglich (kein Bau über Actions, Artefakte abgelaufen): im Befund „Herkunft nicht nachvollzogen“ und im Einzelfall entscheiden. Ein Nachbau aus dem Quelltext ist freiwillig.
+  Das belegt die Herkunft, nicht den Inhalt.
 
 ## 4. Inhalt ansehen
 

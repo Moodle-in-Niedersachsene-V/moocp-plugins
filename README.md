@@ -56,6 +56,37 @@ Der Ablauf steht in [docs/pruefung.md](docs/pruefung.md).
 
 Angesehen wird eine Version, nicht jede spätere: Installiert wird die neueste. Niemand verspricht, ein Plugin sei „geprüft“ oder „sicher“. Für sein Plugin, seine Fehler und seine Datenwege steht der Autor ein.
 
+## Herkunft der Archive (Empfehlung)
+
+Keine Aufnahmeregel, aber erwünscht: Wer baut, soll belegen können, dass die Archive eines Releases aus dem Bau-Lauf zum Tag stammen und danach nicht ausgetauscht wurden. Beides kostet bei öffentlichen Repositories nichts und ist für Autoren wenig Arbeit. Es sagt nichts über den Inhalt; gegen Schadcode in einer neuen Version vom Autor selbst oder von jemandem mit Schreibrecht hilft es nicht.
+
+**1. Unveränderliche Releases** (Repository-Einstellung, braucht Admin-Recht): Dateien und Tag eines veröffentlichten Releases lassen sich nicht mehr ändern. Das Release muss zuerst als Entwurf angelegt, befüllt und dann veröffentlicht werden (`gh release create --draft`, `gh release upload`, `gh release edit --draft=false`).
+
+```sh
+gh api -X PUT repos/<Besitzer>/<Name>/immutable-releases    # einschalten
+gh api repos/<Besitzer>/<Name>/immutable-releases           # Stand lesen
+```
+
+**2. Attestation** (signierter Herkunftsnachweis von GitHub). Im Build-Job, der das Archiv erzeugt, die Rechte ergänzen und nach dem Packen einen Schritt anhängen; `contents: write` wird dafür nicht gebraucht.
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+steps:
+  # … Bau und Packen …
+  - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+    with:
+      subject-path: dist/*.moocp
+```
+
+Prüfen kann jeder: `gh attestation verify <Archiv> -R <Besitzer>/<Name>`.
+
+GitHub führt die Action inzwischen unter dem Namen `actions/attest` weiter; maßgeblich ist die [aktuelle Anleitung](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). Das Beispiel oben ist nicht in einem Bau ausprobiert.
+
+Beides lässt sich auch von der KI des Autors einrichten; der Autor entscheidet über den Pull Request und gibt der KI für die Einstellung seinen `gh`-Zugang.
+
 ## Eingestellt und Rückruf
 
 - **Eingestellt:** Das Plugin wird nicht mehr angeboten. Wo es installiert ist, läuft es weiter; die Lehrkraft erfährt den Grund und wird gefragt, ob sie es deinstallieren will.
