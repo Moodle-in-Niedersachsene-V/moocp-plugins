@@ -83,6 +83,8 @@ steps:
 
 Prüfen kann jeder: `gh attestation verify <Archiv> -R <Besitzer>/<Name>`.
 
+GitHub führt die Action inzwischen unter dem Namen `actions/attest` weiter; maßgeblich ist die [aktuelle Anleitung](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). Das Beispiel oben ist nicht in einem Bau ausprobiert.
+
 Beides lässt sich auch von der KI des Autors einrichten; der Autor entscheidet über den Pull Request und gibt der KI für die Einstellung seinen `gh`-Zugang.
 
 ## Eingestellt und Rückruf
