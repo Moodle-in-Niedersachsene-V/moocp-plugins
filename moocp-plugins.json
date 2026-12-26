@@ -8,6 +8,11 @@
     {
       "shortName": "ais",
       "repository": "Moodle-in-Niedersachsene-V/moocp-bridge-for-ais-chat"
+    },
+    {
+      "shortName": "elektro",
+      "repository": "Moodle-in-Niedersachsene-V/moocp-plugin-electric",
+      "audiences": ["BBS"]
     }
   ]
 }
