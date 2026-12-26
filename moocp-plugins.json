@@ -4,6 +4,10 @@
     {
       "shortName": "context",
       "repository": "Moodle-in-Niedersachsene-V/moocp-contextmanager"
+    },
+    {
+      "shortName": "ais",
+      "repository": "Moodle-in-Niedersachsene-V/moocp-bridge-for-ais-chat"
     }
   ]
 }
